@@ -1,6 +1,6 @@
 <?php
 
-require_once FUPI_PATH . '/public/common/ga-email-hash.php';
+require_once FUPI_PATH . '/public/common/user-identity.php';
 class Fupi_WOO_public {
     private $settings;
 
@@ -171,6 +171,23 @@ class Fupi_WOO_public {
         $fp['woo']['incl_tax_in_price'] = isset( $this->settings['incl_tax_in_price'] );
         $fp['woo']['incl_shipping_in_total'] = isset( $this->settings['incl_shipping_in_total'] );
         $fp['woo']['sku_is_id'] = isset( $this->settings['sku_is_id'] );
+        $fp['woo']['prod_id_prefix'] = ( isset( $this->settings['prod_id_prefix'] ) ? (string) $this->settings['prod_id_prefix'] : '' );
+        $fp['woo']['prod_id_suffix'] = ( isset( $this->settings['prod_id_suffix'] ) ? (string) $this->settings['prod_id_suffix'] : '' );
+        include_once FUPI_PATH . '/includes/fupi-woo-prod-id-helpers.php';
+        $tool_prod_id_affixes = [];
+        foreach ( fupi_get_woo_prod_id_affix_tools() as $tool_id ) {
+            $tool_opts = get_option( 'fupi_' . $tool_id );
+            if ( is_array( $tool_opts ) && !empty( $tool_opts['woo_prod_id_affix_mode'] ) && 'global' !== $tool_opts['woo_prod_id_affix_mode'] ) {
+                $tool_prod_id_affixes[$tool_id] = [
+                    'mode'   => $tool_opts['woo_prod_id_affix_mode'],
+                    'prefix' => ( isset( $tool_opts['woo_prod_id_prefix'] ) ? (string) $tool_opts['woo_prod_id_prefix'] : '' ),
+                    'suffix' => ( isset( $tool_opts['woo_prod_id_suffix'] ) ? (string) $tool_opts['woo_prod_id_suffix'] : '' ),
+                ];
+            }
+        }
+        if ( !empty( $tool_prod_id_affixes ) ) {
+            $fp['woo']['tool_prod_id_affixes'] = $tool_prod_id_affixes;
+        }
         $fp['woo']['dont_track_views_after_refresh'] = isset( $this->settings['refresh_no_track_views'] );
         if ( isset( $this->settings['wishlist_btn_sel'] ) ) {
             $fp['woo']['wishlist_btn_sel'] = esc_js( $this->settings['wishlist_btn_sel'] );
@@ -686,7 +703,8 @@ class Fupi_WOO_public {
         $cart = WC()->cart;
         if ( !empty( $cart ) ) {
             $cart_data = wp_json_encode( $this->get_cart_data( $cart ) );
-            echo "<!--noptimize--><script data-no-optimize='1' id='fupi_mini_cart_data' class='fupi_no_defer' nowprocket>\n\t\t\t\tif ( fpdata.woo && fpdata.page_type !== 'Woo Checkout' && fpdata.page_type !== 'Woo Order Received' ) {\n\t\t\t\t\tconst fupiCartSnapshot = {$cart_data};\n\t\t\t\t\tif ( fpdata.woo?.cart?.items ) fpdata.woo.cart_old = { ...fpdata.woo.cart, items: { ...fpdata.woo.cart.items } };\n\t\t\t\t\tfpdata.woo.cart = fupiCartSnapshot;\n\t\t\t\t\tfpdata.woo.currency = fupiCartSnapshot.currency;\n\t\t\t\t\tfpdata.woo.currency_minor_unit = fupiCartSnapshot.currency_minor_unit;\n\t\t\t\t}\n\t\t\t</script><!--/noptimize-->";
+            $script_attrs = Fupi_Public::get_script_no_optimize_attrs();
+            echo "<!--noptimize--><script id='fupi_mini_cart_data' {$script_attrs}>\n\t\t\t\tif ( fpdata.woo && fpdata.page_type !== 'Woo Checkout' && fpdata.page_type !== 'Woo Order Received' ) {\n\t\t\t\t\tconst fupiCartSnapshot = {$cart_data};\n\t\t\t\t\tif ( fpdata.woo?.cart?.items ) fpdata.woo.cart_old = { ...fpdata.woo.cart, items: { ...fpdata.woo.cart.items } };\n\t\t\t\t\tfpdata.woo.cart = fupiCartSnapshot;\n\t\t\t\t\tfpdata.woo.currency = fupiCartSnapshot.currency;\n\t\t\t\t\tfpdata.woo.currency_minor_unit = fupiCartSnapshot.currency_minor_unit;\n\t\t\t\t}\n\t\t\t</script><!--/noptimize-->";
         }
     }
 
@@ -793,7 +811,8 @@ class Fupi_WOO_public {
                 // get products if not empty
                 if ( !empty( $cart ) ) {
                     $cart_data = wp_json_encode( $this->get_cart_data( $cart ) );
-                    return "<!--noptimize--><script data-no-optimize='1' id='fupi_woo_cart_block' class='fupi_no_defer' nowprocket>\n\t\t\t\t\tconst fupiCartSnapshot = {$cart_data};\n\t\t\t\t\tif ( fpdata.woo?.cart?.items ) fpdata.woo.cart_old = { ...fpdata.woo.cart, items: { ...fpdata.woo.cart.items } };\n\t\t\t\t\tfpdata.woo.cart = fupiCartSnapshot;\n\t\t\t\t\tfpdata.woo.currency = fupiCartSnapshot.currency;\n\t\t\t\t\tfpdata.woo.currency_minor_unit = fupiCartSnapshot.currency_minor_unit;\n\t\t\t\t</script><!--/noptimize-->" . $block_content;
+                    $script_attrs = Fupi_Public::get_script_no_optimize_attrs();
+                    return "<!--noptimize--><script id='fupi_woo_cart_block' {$script_attrs}>\n\t\t\t\t\tconst fupiCartSnapshot = {$cart_data};\n\t\t\t\t\tif ( fpdata.woo?.cart?.items ) fpdata.woo.cart_old = { ...fpdata.woo.cart, items: { ...fpdata.woo.cart.items } };\n\t\t\t\t\tfpdata.woo.cart = fupiCartSnapshot;\n\t\t\t\t\tfpdata.woo.currency = fupiCartSnapshot.currency;\n\t\t\t\t\tfpdata.woo.currency_minor_unit = fupiCartSnapshot.currency_minor_unit;\n\t\t\t\t</script><!--/noptimize-->" . $block_content;
                 }
             }
         }
@@ -901,7 +920,8 @@ class Fupi_WOO_public {
             }
             $prod_data = json_encode( $this->get_prod_data( $product, $id ) );
             $qty = ( isset( $_GET['quantity'] ) ? (int) $_GET['quantity'] : 1 );
-            echo "<!--noptimize--><script data-no-optimize='1' nowprocket class='fupi_add_to_cart_prod_data fupi_no_defer'>\n\n\t\t\t\tfunction fupi_track_atc_from_url(){\n\t\t\t\t\n\t\t\t\t\tlet fupi_last_atc_cookie = FP.readCookie( 'fp_last_atc' );\n\n\t\t\t\t\tif ( ! fupi_last_atc_cookie || fupi_last_atc_cookie != {$id} ) {\n\n\t\t\t\t\t\tlet fupi_prod = {$prod_data},\n\t\t\t\t\t\t\tfupi_qty = {$qty},\n\t\t\t\t\t\t\tfupi_value = FP.fns.round_woo_money( fupi_prod.price * fupi_qty, fupi_prod.currency_minor_unit );\n\t\t\n\t\t\t\t\t\t// Only track if default mode (not 'in_cart' mode)\n\t\t\t\t\t\tif ( fp.woo.where_track_addtocart === 'default' ) {\n\t\t\t\t\t\t\tFP.doActions(\n\t\t\t\t\t\t\t\t'woo_add_to_cart',\n\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t'products' : [[fupi_prod, fupi_qty]],\n\t\t\t\t\t\t\t\t\t'value' : fupi_value,\n\t\t\t\t\t\t\t\t\t'currency' : fupi_prod.currency,\n\t\t\t\t\t\t\t\t\t'currency_minor_unit' : fupi_prod.currency_minor_unit\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\n\t\t\t\t\t} else {\n\t\t\t\t\t\tFP.deleteCookie( 'fp_last_atc' );\n\t\t\t\t\t}\n\n\t\t\t\t\tFP.loaded('woo_atc_from_url');\n\t\t\t\t}\n\t\t\t\t\n\t\t\t\tFP.load('woo_atc_from_url','fupi_track_atc_from_url',['woo']);\n\t\t\t\t</script><!--/noptimize-->";
+            $script_attrs = Fupi_Public::get_script_no_optimize_attrs( 'fupi_add_to_cart_prod_data' );
+            echo "<!--noptimize--><script {$script_attrs}>\n\n\t\t\t\tfunction fupi_track_atc_from_url(){\n\t\t\t\t\n\t\t\t\t\tlet fupi_last_atc_cookie = FP.readCookie( 'fp_last_atc' );\n\n\t\t\t\t\tif ( ! fupi_last_atc_cookie || fupi_last_atc_cookie != {$id} ) {\n\n\t\t\t\t\t\tlet fupi_prod = {$prod_data},\n\t\t\t\t\t\t\tfupi_qty = {$qty},\n\t\t\t\t\t\t\tfupi_value = FP.fns.round_woo_money( fupi_prod.price * fupi_qty, fupi_prod.currency_minor_unit );\n\t\t\n\t\t\t\t\t\t// Only track if default mode (not 'in_cart' mode)\n\t\t\t\t\t\tif ( fp.woo.where_track_addtocart === 'default' ) {\n\t\t\t\t\t\t\tFP.doActions(\n\t\t\t\t\t\t\t\t'woo_add_to_cart',\n\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t'products' : [[fupi_prod, fupi_qty]],\n\t\t\t\t\t\t\t\t\t'value' : fupi_value,\n\t\t\t\t\t\t\t\t\t'currency' : fupi_prod.currency,\n\t\t\t\t\t\t\t\t\t'currency_minor_unit' : fupi_prod.currency_minor_unit\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t);\n\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\n\t\t\t\t\t} else {\n\t\t\t\t\t\tFP.deleteCookie( 'fp_last_atc' );\n\t\t\t\t\t}\n\n\t\t\t\t\tFP.loaded('woo_atc_from_url');\n\t\t\t\t}\n\t\t\t\t\n\t\t\t\t(function() {\n\t\t\t\t\tvar fupiAtcLoaded = false;\n\t\t\t\t\tfunction fupiLoadAtcFromUrl() {\n\t\t\t\t\t\tif ( fupiAtcLoaded ) return true;\n\t\t\t\t\t\tif ( typeof window.FP === 'object' && window.FP !== null && typeof window.FP.load === 'function' ) {\n\t\t\t\t\t\t\tfupiAtcLoaded = true;\n\t\t\t\t\t\t\twindow.FP.load('woo_atc_from_url','fupi_track_atc_from_url',['woo']);\n\t\t\t\t\t\t\treturn true;\n\t\t\t\t\t\t}\n\t\t\t\t\t\treturn false;\n\t\t\t\t\t}\n\t\t\t\t\tif ( ! fupiLoadAtcFromUrl() ) {\n\t\t\t\t\t\tif ( document.readyState === 'loading' ) {\n\t\t\t\t\t\t\tdocument.addEventListener('DOMContentLoaded', fupiLoadAtcFromUrl, { once: true });\n\t\t\t\t\t\t}\n\t\t\t\t\t\twindow.addEventListener('load', fupiLoadAtcFromUrl, { once: true });\n\t\t\t\t\t}\n\t\t\t\t})();\n\t\t\t\t</script><!--/noptimize-->";
         }
     }
 

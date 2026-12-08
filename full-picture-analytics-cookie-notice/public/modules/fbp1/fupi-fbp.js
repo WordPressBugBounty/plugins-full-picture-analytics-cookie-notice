@@ -7,52 +7,143 @@ function fupi_fbp(){
 		return Math.floor( ( d.getTime() / 1000 ) - diff ); // timestamp in seconds minus 0 secs (if FB makes problems, increase up to 2 secs);
 	}
 
-	function makeFBC( now ){
+	let meta_cookie_domain = null;
 
-		let fbclid = FP.getUrlParamByName('fbclid');
+	function getMetaCookieDomain(){
+		if ( meta_cookie_domain !== null ) return meta_cookie_domain;
 
-		if ( fbclid ) {
-			let fbc = 'fb.1.' + now + '.' + fbclid;
-			FP.setCookie( '_fbc', fbc, 90 );
-			fp.fbp.fbc = fbc;
+		let host = ( location.hostname || '' ).toLowerCase().replace( /\.+$/, '' );
+		if ( ! host || host === 'localhost' || host.endsWith( '.localhost' ) || /^\d+(\.\d+){3}$/.test( host ) || host.indexOf( ':' ) !== -1 ) {
+			meta_cookie_domain = '';
+			return meta_cookie_domain;
 		}
+
+		let parts = host.split( '.' );
+		if ( parts.length < 2 ) {
+			meta_cookie_domain = '';
+			return meta_cookie_domain;
+		}
+
+		let secure = location.protocol === 'https:' ? '; Secure' : '',
+			probe = '__fupi_dtest__';
+
+		// Defensively clear any stale host-only probe before probing.
+		document.cookie = probe + '=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax' + secure;
+
+		for ( let i = 2; i <= parts.length; i++ ) {
+			let candidate = parts.slice( parts.length - i ).join( '.' );
+			document.cookie = probe + '=1; Domain=' + candidate + '; Path=/; SameSite=Lax' + secure;
+			let accepted = document.cookie.split( ';' ).some( item => item.trim() === probe + '=1' );
+			if ( accepted ) {
+				document.cookie = probe + '=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Domain=' + candidate + '; Path=/; SameSite=Lax' + secure;
+				meta_cookie_domain = candidate;
+				return meta_cookie_domain;
+			}
+		}
+
+		meta_cookie_domain = '';
+		return meta_cookie_domain;
+	}
+
+	function setMetaCookie( name, value, days ){
+		let expires = '; Expires=' + new Date( Date.now() + days * 24 * 60 * 60 * 1000 ).toUTCString(),
+			secure = location.protocol === 'https:' ? '; Secure' : '',
+			domain = getMetaCookieDomain();
+
+		if ( domain ) {
+			// Write Domain-scoped cookie first, then clear any host-only duplicate so it cannot shadow it.
+			document.cookie = name + '=' + value + expires + '; Domain=' + domain + '; Path=/; SameSite=Lax' + secure;
+			document.cookie = name + '=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax' + secure;
+		} else {
+			document.cookie = name + '=' + value + expires + '; Path=/; SameSite=Lax' + secure;
+		}
+	}
+
+	function deleteMetaCookie( name ){
+		let secure = location.protocol === 'https:' ? '; Secure' : '',
+			domain = getMetaCookieDomain();
+
+		document.cookie = name + '=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax' + secure;
+		if ( domain ) {
+			document.cookie = name + '=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Domain=' + domain + '; Path=/; SameSite=Lax' + secure;
+		}
+	}
+
+	function hasLegacyPrefix( name ){
+		let prefix = name + '=__fp1__';
+		return document.cookie.split( ';' ).some( item => item.trim().startsWith( prefix ) );
+	}
+
+	function getRawFbclid(){
+		let search = window.location.search;
+		if ( ! search || search.length < 2 ) return null;
+
+		let pairs = search.slice( 1 ).split( '&' );
+		for ( let i = 0; i < pairs.length; i++ ) {
+			let eq_idx = pairs[ i ].indexOf( '=' ),
+				key = eq_idx === -1 ? pairs[ i ] : pairs[ i ].slice( 0, eq_idx );
+
+			if ( key === 'fbclid' ) {
+				let val = eq_idx === -1 ? '' : pairs[ i ].slice( eq_idx + 1 );
+				return val || null;
+			}
+		}
+
+		return null;
+	}
+
+	function makeFBC( now, fbclid ){
+		if ( fbclid && fbclid.indexOf( ';' ) === -1 ) {
+			let fbc = 'fb.1.' + now + '.' + fbclid;
+			setMetaCookie( '_fbc', fbc, 90 );
+			fp.fbp.fbc = fbc;
+			return true;
+		}
+		return false;
 	}
 
 	function set_fbp_fbc(){
 		
 		let fbp = FP.readCookie( '_fbp' ),
 			fbc = FP.readCookie( '_fbc' ),
-			now = Date.now();
+			now = Date.now(),
+			url_fbclid = getRawFbclid();
 
 		if ( ! fbp ) {
 			let rand_num = Math.floor( Math.random() * 10000000000000 );
 			fbp = 'fb.1.' + now + '.' + rand_num;
-			FP.setCookie( '_fbp', fbp, 90 );
+			setMetaCookie( '_fbp', fbp, 90 );
+		} else if ( hasLegacyPrefix( '_fbp' ) ) {
+			setMetaCookie( '_fbp', fbp, 90 );
 		}
 
 		fp.fbp.fbp = fbp; // save for easy access
 
 		if ( ! fbc ) {
-			makeFBC( now );
+			makeFBC( now, url_fbclid );
 		} else {
 			
-			let fbc_parts = fbc.split('.');
+			let fbc_parts = fbc.split( '.' ),
+				fbc_timestamp = fbc_parts.length >= 4 ? parseInt( fbc_parts[2], 10 ) : NaN;
 			
-			if ( fbc_parts.length == 4 ) {
+			if ( fbc_parts.length >= 4 && fbc_parts[0] === 'fb' && ! isNaN( fbc_timestamp ) ) {
 				
-				let fbc_timestamp = parseInt(fbc_parts[2]),
-					age_in_days = ( now - fbc_timestamp ) / ( 1000 * 60 * 60 * 24 );
+				let age_in_days = ( now - fbc_timestamp ) / ( 1000 * 60 * 60 * 24 ),
+					fbc_fbclid = fbc_parts.slice( 3 ).join( '.' );
 				
 				if ( age_in_days < 90 ) {
-					fp.fbp.fbc = fbc;
+					if ( ! ( url_fbclid && url_fbclid !== fbc_fbclid && makeFBC( now, url_fbclid ) ) ) {
+						fp.fbp.fbc = fbc;
+						if ( hasLegacyPrefix( '_fbc' ) ) setMetaCookie( '_fbc', fbc, 90 );
+					}
 				} else {
-					FP.deleteCookie('_fbc');
-					makeFBC( now );
+					deleteMetaCookie( '_fbc' );
+					makeFBC( now, url_fbclid );
 				}
 
 			} else {
-				FP.deleteCookie('_fbc');
-				makeFBC( now ); // Fallback for malformed cookies
+				deleteMetaCookie( '_fbc' );
+				makeFBC( now, url_fbclid ); // Fallback for malformed cookies
 			}
 		}
 	}

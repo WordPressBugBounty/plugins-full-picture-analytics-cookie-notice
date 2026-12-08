@@ -65,7 +65,7 @@ class Fupi_COOK_public {
         }
         // Add consent control for Pixel Manager
         if ( !empty( $cook_opts_2['scrblk_auto_rules'] ) && in_array( 'pixelman', $cook_opts_2['scrblk_auto_rules'] ) ) {
-            echo '<script id="fupi_pixelman_compat">
+            echo '<!--noptimize--><script id="fupi_pixelman_compat" ' . Fupi_Public::get_script_no_optimize_attrs() . '>
                 window._pmwq = window._pmwq || [];
                 window._pmwq.push(function() {
                     if ( fpdata.cookies && !! window?.pmw?.consent?.api?.updateSelectively ) {
@@ -78,7 +78,7 @@ class Fupi_COOK_public {
                         console.log("[FP] Updated tracking consents for Pixel Manager");
                     }
                 });
-            </script>';
+            </script><!--/noptimize-->';
         }
         // Add translations to iframe texts
         $iframe_caption_txt = ( empty( $iframe_opts['caption_txt'] ) ? esc_attr__( 'This content is hosted by [[an external source]]. By loading it, you accept its {{privacy terms}}.', 'full-picture-analytics-cookie-notice' ) : esc_attr( $iframe_opts['caption_txt'] ) );
@@ -87,7 +87,7 @@ class Fupi_COOK_public {
             'iframe_caption_txt' => $iframe_caption_txt,
             'iframe_btn_text'    => $iframe_btn_text,
         ];
-        echo '<script id="fupi_iframe_texts">let fupi_iframe_texts = ' . wp_json_encode( $iframe_texts ) . ';</script>';
+        echo '<!--noptimize--><script id="fupi_iframe_texts" ' . Fupi_Public::get_script_no_optimize_attrs() . '>let fupi_iframe_texts = ' . wp_json_encode( $iframe_texts ) . ';</script><!--/noptimize-->';
     }
 
     private function get_pp_data() {

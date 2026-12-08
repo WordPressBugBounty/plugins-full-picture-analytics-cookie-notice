@@ -1,9 +1,17 @@
 <?php
 
 // Thanks to anubhavshrimal
-// https=>//gist.github.com/anubhavshrimal/75f6183458db8c453306f93521e93d37
+// https://gist.github.com/anubhavshrimal/75f6183458db8c453306f93521e93d37
 
-$phone_country_codes = [
+if ( ! function_exists( 'fupi_get_phone_country_codes' ) ) {
+	function fupi_get_phone_country_codes(): array {
+		static $codes = null;
+
+		if ( $codes !== null ) {
+			return $codes;
+		}
+
+		$codes = [
     [
     "name"=> "Afghanistan",
     "dial_code"=> "+93",
@@ -1216,4 +1224,32 @@ $phone_country_codes = [
     ]
 ];
 
-?>
+		return $codes;
+	}
+}
+
+if ( ! function_exists( 'fupi_get_phone_dial_code' ) ) {
+	function fupi_get_phone_dial_code( string $country_code ): ?string {
+		static $map = null;
+
+		if ( $map === null ) {
+			$map = array();
+			foreach ( fupi_get_phone_country_codes() as $entry ) {
+				if ( empty( $entry['code'] ) || empty( $entry['dial_code'] ) ) {
+					continue;
+				}
+				$code       = strtoupper( trim( (string) $entry['code'] ) );
+				$digits     = preg_replace( '/[^0-9]/', '', (string) $entry['dial_code'] );
+				if ( $code !== '' && $digits !== '' ) {
+					$map[ $code ] = '+' . $digits;
+				}
+			}
+		}
+
+		$normalized = strtoupper( trim( $country_code ) );
+
+		return $map[ $normalized ] ?? null;
+	}
+}
+
+$phone_country_codes = fupi_get_phone_country_codes();

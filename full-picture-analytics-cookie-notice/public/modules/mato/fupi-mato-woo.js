@@ -12,7 +12,7 @@ FP.fns.mato_remember_cart_changes = ( data, should_remove, return_val = true ) =
 	data.products.forEach( prod_a => {
 
 		let prod = prod_a[0],
-			prod_id = FP.fns.get_woo_prod_id(prod),
+			prod_id = FP.fns.get_woo_prod_id( prod, 'mato' ),
 			qty = prod_a[1] !== false ? (prod_a[1] || prod.qty || 1) : false;
 
 		// if this product is already in cart
@@ -145,7 +145,7 @@ function fupi_mato_footer_woo(){
 		
 		let prod_id = item_ids[0],
 			prod = fpdata.woo.products[prod_id],
-			prod_tracked_id = FP.fns.get_woo_prod_id(prod),
+			prod_tracked_id = FP.fns.get_woo_prod_id( prod, 'mato' ),
 			prod_name = FP.fns.get_woo_prod_name(prod),
 			prod_cat = prod.categories && prod.categories.length > 0 ? prod.categories.slice(0,5) : [],
 			prod_price = prod.price;
@@ -177,7 +177,7 @@ function fupi_mato_footer_woo(){
 	function woo_variant_view( variant_id ){
 		
 		let prod = fpdata.woo.products[variant_id],
-		 	prod_id = FP.fns.get_woo_prod_id(prod),
+		 	prod_id = FP.fns.get_woo_prod_id( prod, 'mato' ),
 			prod_name = FP.fns.get_woo_prod_name(prod),
 			prod_cat = prod.categories && prod.categories.length > 0 ? prod.categories.slice(0,5) : [];
 
@@ -257,7 +257,7 @@ function fupi_mato_footer_woo(){
 		for ( const id in order[items_type] ) {
 
 			let prod = order[items_type][id],			
-				prod_tracked_id = FP.fns.get_woo_prod_id(prod),
+				prod_tracked_id = FP.fns.get_woo_prod_id( prod, 'mato' ),
 				prod_name = FP.fns.get_woo_prod_name(prod),
 				prod_cat = prod.categories && prod.categories.length > 0 ? prod.categories.slice(0,5) : [],
 				prod_price = prod.price;

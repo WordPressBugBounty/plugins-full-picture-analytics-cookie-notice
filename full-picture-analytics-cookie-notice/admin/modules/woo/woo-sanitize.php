@@ -12,6 +12,8 @@ if ( ! empty( $input ) ) foreach( $input as $key => $value ) {
 			
 			case 'wishlist_btn_sel':
 			case 'teaser_wrapper_sel':
+			case 'prod_id_prefix':
+			case 'prod_id_suffix':
 				$clean_val = trim( sanitize_text_field( $value ) );
 				break;
 

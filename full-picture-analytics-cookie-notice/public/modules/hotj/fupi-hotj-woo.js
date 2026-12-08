@@ -14,7 +14,7 @@ function fupi_hotj_footer_woo(){
 
 			let prod = prod_a[0];
 
-			if ( track_params.includes('p_id') ) hj( 'event', event_name + ' prod id: ' + FP.fns.get_woo_prod_id( prod ) );
+			if ( track_params.includes('p_id') ) hj( 'event', event_name + ' prod id: ' + FP.fns.get_woo_prod_id( prod, 'hotj' ) );
 			if ( track_params.includes('p_name') ) hj( 'event', event_name + ' prod: ' + FP.fns.get_woo_prod_name( prod ) );
 		} );
 		
@@ -60,7 +60,7 @@ function fupi_hotj_footer_woo(){
 			for ( const id in cart[items_type] ) {
 				let prod = cart[items_type][id];
 
-				if ( track_params.includes('p_id') ) hj( 'event', event_name + ' prod id: ' + FP.fns.get_woo_prod_id( prod ) );
+				if ( track_params.includes('p_id') ) hj( 'event', event_name + ' prod id: ' + FP.fns.get_woo_prod_id( prod, 'hotj' ) );
 				if ( track_params.includes('p_name') ) hj( 'event', event_name + ' prod: ' + FP.fns.get_woo_prod_name( prod ) );
 			}
 		}

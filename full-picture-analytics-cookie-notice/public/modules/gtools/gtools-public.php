@@ -1,6 +1,5 @@
 <?php
 
-require_once FUPI_PATH . '/public/common/ga-email-hash.php';
 class Fupi_GTOOLS_public {
     private $tools;
 
@@ -86,20 +85,21 @@ class Fupi_GTOOLS_public {
             }
             if ( !empty( $script_id ) ) {
                 // ! Datalayer is already created in JS helpers
-                echo '<script id="fupi_gtag_script" async src="https://www.googletagmanager.com/gtag/js?id=' . $script_id . '"></script>';
+                echo '<script id="fupi_gtag_script" ' . Fupi_Public::get_script_no_optimize_attrs() . ' async src="https://www.googletagmanager.com/gtag/js?id=' . $script_id . '"></script>';
                 $gtag_added = true;
             }
         }
         if ( $gtag_added ) {
             // make sure we have gtag
-            echo '<script>
+            echo '<!--noptimize--><script ' . Fupi_Public::get_script_no_optimize_attrs() . '>
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
-            </script>';
+            </script><!--/noptimize-->';
         }
     }
 
     public function add_data_to_fp_object( $fp ) {
+        $consent_mode = ( !empty( $this->gtag_settings['consent_mode'] ) && $this->gtag_settings['consent_mode'] === 'basic' ? 'basic' : 'advanced' );
         // GTAG Config
         $fp['runtime']['gtg'] = [
             'files' => [[
@@ -111,7 +111,7 @@ class Fupi_GTOOLS_public {
         if ( $this->ga41_enabled && !empty( $this->ga41_id ) ) {
             $fp['runtime']['ga41'] = [
                 'reqs'  => [
-                    'consents' => ['stats'],
+                    'consents' => ( $consent_mode === 'basic' ? ['stats'] : false ),
                 ],
                 'files' => [[
                     'url' => add_query_arg( 'ver', FUPI_VERSION, FUPI_URL . 'public/modules/gtools/fupi-ga-footer.js' ),
@@ -123,7 +123,7 @@ class Fupi_GTOOLS_public {
         if ( $this->gads_enabled && !empty( $this->gads_id ) ) {
             $fp['runtime']['gads'] = [
                 'reqs'  => [
-                    'consents' => ['stats', 'market'],
+                    'consents' => ( $consent_mode === 'basic' ? ['stats', 'market'] : false ),
                 ],
                 'files' => [[
                     'url' => add_query_arg( 'ver', FUPI_VERSION, FUPI_URL . 'public/modules/gtools/fupi-gads-footer.js' ),
@@ -149,6 +149,7 @@ class Fupi_GTOOLS_public {
         } else {
             $fp['gtag'] = [];
         }
+        $fp['gtag']['consent_mode'] = $consent_mode;
         // GA4
         if ( !empty( $this->ga41_settings ) ) {
             $fp['ga41'] = $this->ga41_settings;

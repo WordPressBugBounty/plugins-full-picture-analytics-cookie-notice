@@ -382,9 +382,9 @@ if ( is_customize_preview() ) {
 		visibility: visible;
 	}
 	</style>
-	<script id="fupi_default_texts">
+	<!--noptimize--><script id="fupi_default_texts" ' . Fupi_Public::get_script_no_optimize_attrs() . '>
 		const fupi_default_texts = ' . json_encode( $default_texts ) . ';
-	</script>';
+	</script><!--/noptimize-->';
 }
 // get tag
 $tag_val = get_theme_mod( 'fupi_cookie_notice_heading_tag' );

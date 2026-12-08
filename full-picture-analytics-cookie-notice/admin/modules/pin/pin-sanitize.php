@@ -10,7 +10,13 @@ if ( ! empty( $input ) ) foreach( $input as $key => $value ) {
 
 		switch ($clean_key) {
 			case 'id':
+			case 'woo_prod_id_prefix':
+			case 'woo_prod_id_suffix':
 				$clean_val = trim( sanitize_text_field( $value ) );
+				break;
+			case 'woo_prod_id_affix_mode':
+				include_once FUPI_PATH . '/includes/fupi-woo-prod-id-helpers.php';
+				$clean_val = fupi_sanitize_woo_prod_id_affix_mode( $value );
 				break;
 			case 'limit_country':
 

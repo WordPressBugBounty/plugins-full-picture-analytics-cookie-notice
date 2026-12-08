@@ -17,7 +17,7 @@ function fupi_pla_footer_woo(){
 			let prod = prod_a[0],
 				qty = prod_a[1] || prod.qty || 1,
 				item = {
-				'product_id' : FP.fns.get_woo_prod_id( prod ),
+				'product_id' : FP.fns.get_woo_prod_id( prod, 'pla' ),
 				'product_name' : FP.fns.get_woo_prod_name( prod ),
 				'product_price' : prod.price,
 				'product_quantity' : parseInt(qty),
@@ -57,7 +57,7 @@ function fupi_pla_footer_woo(){
 	
 				let prod = cart[items_type][id],
 					item = {
-						'product_id' : FP.fns.get_woo_prod_id( prod ),
+						'product_id' : FP.fns.get_woo_prod_id( prod, 'pla' ),
 						'product_name' : FP.fns.get_woo_prod_name( prod ),
 						'product_price' : prod.price,
 						'product_quantity' : prod.qty,
@@ -106,7 +106,7 @@ function fupi_pla_footer_woo(){
 	
 				let prod = order[items_type][id],
 					item = {
-						'product_id' : FP.fns.get_woo_prod_id( prod ),
+						'product_id' : FP.fns.get_woo_prod_id( prod, 'pla' ),
 						'product_name' : FP.fns.get_woo_prod_name( prod ),
 						'product_price' : prod.price,
 						'product_quantity' : prod.qty,

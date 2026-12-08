@@ -36,20 +36,31 @@ function fupi_gtg_get_purchase_destinations( config ) {
 	return destinations;
 }
 
+function fupi_gtg_get_woo_state( fp_obj, fpdata_obj ) {
+	var is_basic = fp_obj?.gtag?.consent_mode === 'basic',
+		ga41_enabled = Array.isArray( fp_obj?.loaded ) && fp_obj.loaded.includes( 'ga41' ),
+		ga42_enabled = Array.isArray( fp_obj?.loaded ) && fp_obj.loaded.includes( 'ga42' ),
+		gads_loaded = Array.isArray( fp_obj?.loaded ) && fp_obj.loaded.includes( 'gads' ),
+		gads_enabled = gads_loaded && ( ! is_basic || !! fpdata_obj?.consents?.can_track_market ),
+		ecommerce_event_send_to = [];
+
+	if ( ga41_enabled && fp_obj.ga41 ) ecommerce_event_send_to.push( fp_obj.ga41.id2 || fp_obj.ga41.id );
+	if ( ga42_enabled && fp_obj.ga42 ) ecommerce_event_send_to.push( fp_obj.ga42.id2 || fp_obj.ga42.id );
+	if ( gads_enabled && fp_obj.gads ) ecommerce_event_send_to.push( fp_obj.gads.id2 || fp_obj.gads.id );
+
+	ecommerce_event_send_to = [ ...new Set( ecommerce_event_send_to ) ];
+
+	return {
+		ga41_enabled: ga41_enabled,
+		ga42_enabled: ga42_enabled,
+		gads_enabled: gads_enabled,
+		ecommerce_event_send_to: ecommerce_event_send_to,
+	};
+}
+
 function fupi_gtools_woo_footer(){
 
 	fp.woo.gtg = {};
-
-	let gads_enabled = fp.loaded.includes('gads') && !!fpdata?.consents?.can_track_market,
-		ga41_enabled = fp.loaded.includes('ga41'),
-		ga42_enabled = fp.loaded.includes('ga42'),
-		ecommerce_event_send_to = [];
-
-	if ( ga41_enabled ) ecommerce_event_send_to.push( fp.ga41.id2 || fp.ga41.id );
-	if ( ga42_enabled ) ecommerce_event_send_to.push( fp.ga42.id2 || fp.ga42.id );
-	if ( gads_enabled ) ecommerce_event_send_to.push( fp.gads.id2 || fp.gads.id );
-
-	ecommerce_event_send_to = [ ...new Set( ecommerce_event_send_to ) ];
 
 	// Helpers
 
@@ -86,7 +97,8 @@ function fupi_gtools_woo_footer(){
 
 	function track_woo_impress() {
 
-		let teasers_arr = [],
+		let { gads_enabled, ecommerce_event_send_to } = fupi_gtg_get_woo_state( fp, fpdata ),
+			teasers_arr = [],
 			single_arr = [],
 			value = 0;
 
@@ -106,7 +118,7 @@ function fupi_gtools_woo_footer(){
 			item_ids.forEach( ( id, i ) => {
 
 				let prod = fpdata.woo.products[id],
-					prod_id = FP.fns.get_woo_prod_id( prod ),
+					prod_id = FP.fns.get_woo_prod_id( prod, 'gtag' ),
 					item = {
 					'item_id' : prod_id,
 					'id' : prod_id,
@@ -176,8 +188,9 @@ function fupi_gtools_woo_footer(){
 
 		if ( ! fpdata.woo.products[variant_id] ) return;
 
-		let prod = fpdata.woo.products[variant_id],
-			prod_id = FP.fns.get_woo_prod_id(prod),
+		let { gads_enabled, ecommerce_event_send_to } = fupi_gtg_get_woo_state( fp, fpdata ),
+			prod = fpdata.woo.products[variant_id],
+			prod_id = FP.fns.get_woo_prod_id( prod, 'gtag' ),
 			item = {
 				'item_id': prod_id,
 				'id' : prod_id,
@@ -211,7 +224,8 @@ function fupi_gtools_woo_footer(){
 
 	function track_items( data, event_name ){
 
-		let products_data = data.products,
+		let { ga41_enabled, gads_enabled, ecommerce_event_send_to } = fupi_gtg_get_woo_state( fp, fpdata ),
+			products_data = data.products,
 			event_value = data.value,
 			items_a = [],
 			send_event_to_gads = event_name == 'add_to_cart' && gads_enabled && fp.gads.woo_add_to_cart_conv_id;
@@ -221,7 +235,7 @@ function fupi_gtools_woo_footer(){
 		products_data.forEach( prod_a => {
 
 			let prod = prod_a[0],
-				prod_id = FP.fns.get_woo_prod_id( prod ),
+				prod_id = FP.fns.get_woo_prod_id( prod, 'gtag' ),
 				qty = prod_a[1] || prod.qty || 1,
 				item = {
 				'item_id' : prod_id,
@@ -287,7 +301,8 @@ function fupi_gtools_woo_footer(){
 
 		// Vars
 
-		let items_type = fp.woo.variable_tracking_method == 'track_parents' ? 'joined_items' : 'items',
+		let { ga41_enabled, ga42_enabled, gads_enabled } = fupi_gtg_get_woo_state( fp, fpdata ),
+			items_type = fp.woo.variable_tracking_method == 'track_parents' ? 'joined_items' : 'items',
 			items_a = [],
 			cart = type == 'checkout' ? fpdata.woo.cart : fpdata.woo.order,
 			event_name = type == 'checkout' ? 'begin_checkout' : 'purchase',
@@ -321,7 +336,7 @@ function fupi_gtools_woo_footer(){
 		for ( const id in cart[items_type] ) {
 
 			let prod = cart[items_type][id],
-				prod_id = FP.fns.get_woo_prod_id(prod),
+				prod_id = FP.fns.get_woo_prod_id( prod, 'gtag' ),
 				item = {
 					'item_id' : prod_id,
 					'id' : prod_id,

@@ -10,6 +10,20 @@ $sections = array(
 		'section_id' => 'fupi_gtag_general',
 		'section_title' => esc_html__( 'Google tag settings', 'full-picture-analytics-cookie-notice' ),
 		'fields' => array(
+			array(
+				'type'          => 'select',
+				'label'         => esc_html__( 'Google Consent Mode', 'full-picture-analytics-cookie-notice' ),
+				'field_id'      => 'consent_mode',
+				'option_arr_id' => $option_arr_id,
+				'default'       => 'advanced',
+				'options'       => array(
+					'advanced' => esc_html__( 'Advanced Consent Mode (default)', 'full-picture-analytics-cookie-notice' ),
+					'basic'    => esc_html__( 'Basic Consent Mode', 'full-picture-analytics-cookie-notice' ),
+				),
+				'offscreen'     => '<p>' . esc_html__( 'Choose how Google Analytics and Google Ads behave before visitors give consent.', 'full-picture-analytics-cookie-notice' ) . '</p>' .
+				'<p><strong>' . esc_html__( 'Advanced Consent Mode (default):', 'full-picture-analytics-cookie-notice' ) . '</strong> ' . esc_html__( 'Loads Google Analytics and Google Ads immediately and sends cookieless pings before consent so Google can model conversions and behavior. Enhanced Conversions personal data still requires both statistics and marketing consent, and GA4 server-side tracking still requires statistics consent. Attention. The status of its GDPR-compliance is legally undefined (neither legal not illegal).', 'full-picture-analytics-cookie-notice' ) . '</p>' .
+				'<p><strong>' . esc_html__( 'Basic Consent Mode:', 'full-picture-analytics-cookie-notice' ) . '</strong> ' . esc_html__( 'Keeps the Google Tag loader in the page head, but waits for consent before configuring tags or sending any events (statistics consent for Google Analytics, and statistics + marketing consent for Google Ads). Choose this for strict GDPR compliance.', 'full-picture-analytics-cookie-notice' ) . '</p>',
+			),
             array(
                 'type'	 			=> 'toggle',
                 'label' 			=> esc_html__( 'Enhanced Conversions', 'full-picture-analytics-cookie-notice' ),
@@ -57,5 +71,14 @@ $sections = array(
 		),
 	),
 );
+
+if ( ! empty( $this->tools['woo'] ) ) {
+	include_once FUPI_PATH . '/includes/fupi-woo-prod-id-helpers.php';
+	$sections[] = array(
+		'section_id'    => 'fupi_gtag_ecomm',
+		'section_title' => esc_html__( 'WooCommerce tracking', 'full-picture-analytics-cookie-notice' ),
+		'fields'        => fupi_get_woo_prod_id_affix_fields( $option_arr_id ),
+	);
+}
 
 ?>

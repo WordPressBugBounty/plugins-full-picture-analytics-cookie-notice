@@ -70,7 +70,7 @@ class Fupi_Public_Inline_JS {
 
 		// OUTPUT THE DATA
 
-		$output = '<!-- FUPI_INLINE_JS --><script id=\'fp_data_js\' class="fupi_no_defer" type="text/javascript" data-no-defer="1" data-no-optimize="1" data-cfasync="false" nowprocket>
+		$output = '<!-- FUPI_INLINE_JS --><!--noptimize--><script id=\'fp_data_js\' type="text/javascript" ' . Fupi_Public::get_script_no_optimize_attrs() . '>
 
 			var FP = { \'fns\' : {} },
 				fp = ' . json_encode( $fp ) . ',
@@ -147,7 +147,7 @@ class Fupi_Public_Inline_JS {
 			}
 
 			$output .= '
-		</script><!-- FUPI_INLINE_JS_END -->';
+		</script><!--/noptimize--><!-- FUPI_INLINE_JS_END -->';
 
 		return $output;
 	}

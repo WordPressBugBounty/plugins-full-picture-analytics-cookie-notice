@@ -60,10 +60,10 @@ class Fupi_MATO_public {
     }
 
     public function add_inline_script_to_head(){
-        echo '<script>window._paq = window._paq || [];
+        echo '<!--noptimize--><script ' . Fupi_Public::get_script_no_optimize_attrs() . '>window._paq = window._paq || [];
             window._paq.push([\'setTrackerUrl\', fp.mato.url + \'matomo.php\']);
             window._paq.push([\'setSiteId\', fp.mato.id]);
             window._paq.push([\'enableLinkTracking\']);
-        </script>';
+        </script><!--/noptimize-->';
     }
 }

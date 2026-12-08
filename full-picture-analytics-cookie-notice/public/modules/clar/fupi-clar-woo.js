@@ -17,7 +17,7 @@ function fupi_clar_woo_footer(){
 			
 			let prod = fpdata.woo.products[id];
 				
-			ids_a.push( FP.fns.get_woo_prod_id(prod) );
+			ids_a.push( FP.fns.get_woo_prod_id( prod, 'clar' ) );
 			names_a.push( FP.fns.get_woo_prod_name(prod) );
 			
 		} );
@@ -55,7 +55,7 @@ function fupi_clar_woo_footer(){
 
 			let prod = prod_a[0],
 				prod_name = FP.fns.get_woo_prod_name( prod ),
-				prod_id = FP.fns.get_woo_prod_id( prod );
+				prod_id = FP.fns.get_woo_prod_id( prod, 'clar' );
 			
 			if ( ! ids_a.includes( prod_id ) ) ids_a.push( prod_id );
 			if ( ! names_a.includes( prod_name ) ) names_a.push( prod_name );
@@ -97,7 +97,7 @@ function fupi_clar_woo_footer(){
 
 			let prod = cart[items_type][id];
 			
-			ids_a.push( FP.fns.get_woo_prod_id(prod) );
+			ids_a.push( FP.fns.get_woo_prod_id( prod, 'clar' ) );
 			names_a.push( FP.fns.get_woo_prod_name(prod) );
 		}
 

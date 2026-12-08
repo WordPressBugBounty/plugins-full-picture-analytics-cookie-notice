@@ -1,12 +1,19 @@
+function fupi_ga4_read_ids_cookie() {
+	let raw = FP.readCookie( 'fp_ga_ids' );
+
+	if ( ! raw ) return {};
+
+	try {
+		let parsed = JSON.parse( raw );
+		return parsed && typeof parsed === 'object' && ! Array.isArray( parsed ) ? parsed : {};
+	} catch ( e ) {
+		return {};
+	}
+}
+
 FP.fns.ga4_set_g_ids = function(nr, type, ID) {
 	
-	let ga_ids = FP.readCookie('fp_ga_ids');
-
-	if ( ga_ids ) {
-		ga_ids = JSON.parse( ga_ids );
-	} else {
-		ga_ids = {};
-	}
+	let ga_ids = fupi_ga4_read_ids_cookie();
 	
 	ga_ids['ga4' + nr + '_' + type] = ID;
 	
@@ -47,7 +54,7 @@ function fupi_load_ga4( nr ) {
 	var _ga = fp[ 'ga4' + nr ],
 		params = {};
 
-	if ( fp?.gads?.id && fp?.gads?.id == _ga.id && fp.vars.gtag_enh_conv ) {
+	if ( fp?.gads?.id && fp?.gads?.id == _ga.id && fp.gtag?.enh_conv ) {
 		params.allow_enhanced_conversions = true;
 	}
 
@@ -156,6 +163,24 @@ function fupi_load_ga4( nr ) {
 	fp.loaded.push( 'ga4' + nr );
 }
 
+
+
+function fupi_gtag_load_allowed_tools() {
+
+	let is_basic = fp?.gtag?.consent_mode === 'basic',
+		can_load_ga4 = ! is_basic || !! fp.ga41?.force_load || !! fpdata?.consents?.can_track_stats,
+		can_load_gads = ! is_basic || !! fp.gads?.force_load || ( !! fpdata?.consents?.can_track_stats && !! fpdata?.consents?.can_track_market );
+
+	if ( can_load_ga4 && fp.ga41?.id && ! fp.loaded.includes('ga41') ) {
+		fupi_load_ga4(1);
+		
+	}
+
+	if ( can_load_gads && fp.gads?.id && ! fp.loaded.includes('gads') ) {
+		fupi_load_gads();
+	}
+}
+
 function fupi_enable_gtag() {
 
 	// First, fix GAds IDs
@@ -187,12 +212,12 @@ function fupi_enable_gtag() {
 
 	
 
-	if ( fp.ga41?.id ) {
-		fupi_load_ga4(1);
-		
-	}
+	fupi_gtag_load_allowed_tools();
 
-	if ( fp.gads?.id ) fupi_load_gads();
+	FP.addAction( ['privacy_consents_changed'], () => {
+		
+		fupi_gtag_load_allowed_tools();
+	} );
 
 	FP.loaded('gtg-config', 'gtg');
 }

@@ -6,12 +6,49 @@ function fupi_woo(){
 
 	// Helpers
 
-	FP.fns.get_woo_prod_id = prod => { // This must be equivalent to "get_woo_prod_id" in class-fupi-public-woo.php
+	FP.fns.get_woo_prod_id = ( prod, tool_id ) => { // This must be equivalent to "server_get_prod_id__premium_only" in woo-public.php
+		let is_sku = false,
+			prod_id;
+
 		if ( prod.type == 'variation' && fp.woo.variable_tracking_method == 'track_parents' ) {
-			return fp.woo.sku_is_id ? prod.parent_sku || prod.parent_id : prod.parent_id;
+			if ( fp.woo.sku_is_id && prod.parent_sku ) {
+				prod_id = prod.parent_sku;
+				is_sku = true;
+			} else {
+				prod_id = prod.parent_id;
+			}
 		} else {
-			return fp.woo.sku_is_id ? prod.sku || prod.id : prod.id;
-		};
+			if ( fp.woo.sku_is_id && prod.sku ) {
+				prod_id = prod.sku;
+				is_sku = true;
+			} else {
+				prod_id = prod.id;
+			}
+		}
+
+		if ( is_sku || prod_id === '' || prod_id === null || prod_id === undefined ) {
+			return prod_id;
+		}
+
+		let prefix = fp.woo.prod_id_prefix || '',
+			suffix = fp.woo.prod_id_suffix || '',
+			tool_cfg = tool_id && fp.woo.tool_prod_id_affixes ? fp.woo.tool_prod_id_affixes[ tool_id ] : null;
+
+		if ( tool_cfg ) {
+			if ( tool_cfg.mode === 'none' ) {
+				prefix = '';
+				suffix = '';
+			} else if ( tool_cfg.mode === 'custom' ) {
+				prefix = tool_cfg.prefix || '';
+				suffix = tool_cfg.suffix || '';
+			}
+		}
+
+		if ( ! prefix && ! suffix ) {
+			return prod_id;
+		}
+
+		return prefix + prod_id + suffix;
 	}
 
 	FP.fns.get_woo_prod_name = prod => { // This must be equivalent to "get_woo_prod_name" in class-fupi-public-woo.php

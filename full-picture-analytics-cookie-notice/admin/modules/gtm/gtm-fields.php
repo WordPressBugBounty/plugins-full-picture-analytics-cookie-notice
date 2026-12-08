@@ -626,4 +626,7 @@ $sections = array(
 	),
 );
 
+include_once FUPI_PATH . '/includes/fupi-woo-prod-id-helpers.php';
+fupi_append_woo_prod_id_affix_fields( $sections, 'fupi_gtm_ecomm', $option_arr_id );
+
 ?>

@@ -1,10 +1,10 @@
 === Tracking and Consent Manager - WP Full Picture ===
 Contributors: chrisplaneta, freemius
 Donate link: https://wpfullpicture.com/
-Tags: Tags: Google Analytics, Consent mode, Google Ads, GDPR, GTM
+Tags: Tags: Google Analytics, Meta Pixel, GDPR, Cookie Banner, Google Tag Manager
 Requires at least: 6.2.2
-Tested up to: 7.1.5
-Stable tag: 11.1.0
+Tested up to: 7.2.0
+Stable tag: 11.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -251,7 +251,16 @@ These platforms allow you to create advanced reports with aggregated data from v
 
 == Changelog ==
 
-= 11.1 (18-11-2026) =
+= 11.2.0 (08-12-2026) =
+
+* [New] Google Basic Consent Mode is now re-enabled and can be chosen in the Google Tag settings
+* [New] you can now define prefix and suffix of WooCommerce Product IDs
+* [Update] Added protections against caching tools meddling with JS files and scripts
+* [Fix] Issues with conversion attribution for Google Analytics and Ads on some setups
+
+= 11.1 =
+
+Published 18-11-2026 for Pro users and  23-11-2026 for Free users.
 
 * [New] [Pro] Status-Based Order Tracking for Google Analytics #2
 * [New] [Pro] Independent browser or server-side purchase tracking for each Google Analytics installation

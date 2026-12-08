@@ -154,7 +154,7 @@ class Fupi {
         );
         $this->loader->add_filter( 'rocket_defer_inline_exclusions', $plugin_public, 'fupi_rocket_exclude_inline_js' );
         $this->loader->add_filter( 'rocket_exclude_js', $plugin_public, 'fupi_rocket_exclude_js_files' );
-        $this->loader->add_filter( 'rocket_delay_js_exclusions', $plugin_public, 'fupi_rocket_exclude_js_files' );
+        $this->loader->add_filter( 'rocket_delay_js_exclusions', $plugin_public, 'fupi_rocket_exclude_delay_js' );
         $this->loader->add_filter( 'rocket_exclude_defer_js', $plugin_public, 'fupi_rocket_exclude_js_files' );
         $this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'fupi_enqueue_core_js' );
         // LOAD MODULES

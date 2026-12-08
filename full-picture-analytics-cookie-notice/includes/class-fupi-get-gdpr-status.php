@@ -416,6 +416,33 @@ class Fupi_compliance_status_checker {
         // If the tools is NOT force loaded
         } else {
 
+            if (
+                ! empty( $this->tools['cook'] ) &&
+                ( empty( $this->cook['enable_scripts_after'] ) || $this->cook['enable_scripts_after'] === 'optin' ) &&
+                in_array( $id, [ 'ga41', 'ga42', 'gads' ], true ) &&
+                ( empty( $this->gtag['consent_mode'] ) || $this->gtag['consent_mode'] !== 'basic' )
+            ) {
+                if ( $this->format == 'cdb' ) {
+                    $adv_text = 'This tool uses Google\'s Advanced Consent Mode and sends cookieless pings before consent.';
+                    if ( isset( $info['consents'] ) ) {
+                        $adv_text .= ' Full tracking requires consents to: ' . join( ', ', $info['consents'] ) . '.';
+                    }
+                    if ( isset( $info['opt_consents'] ) ) {
+                        $adv_text .= ' It tracks additional data after visitors agree to: ' . join( ', ', $info['opt_consents'] ) . '.';
+                    }
+                } else {
+                    $adv_text = esc_html__( 'This tool uses Google\'s Advanced Consent Mode and sends cookieless pings before consent. The status of its GDPR compliance is legally undefined (neither legal nor illegal). For strict GDPR compliance, switch to Basic Consent Mode in the Google Tag settings.', 'full-picture-analytics-cookie-notice' );
+                    if ( isset( $info['consents'] ) ) {
+                        $adv_text .= ' ' . esc_html__( 'Full tracking requires consents to:', 'full-picture-analytics-cookie-notice' ) . ' ' . join( ', ', $info['consents'] ) . '.';
+                    }
+                    if ( isset( $info['opt_consents'] ) ) {
+                        $adv_text .= ' ' . esc_html__( 'It tracks additional data after visitors agree to:', 'full-picture-analytics-cookie-notice' ) . ' ' . join( ', ', $info['opt_consents'] ) . '.';
+                    }
+                }
+
+                return [ 'warning', $adv_text ];
+            }
+
             if ( $this->format == 'cdb' ) {
                 $main_text = 'This tool requires consents to:';
                 $t_cook_4 = 'It tracks additional data after visitors agree to:';

@@ -115,6 +115,21 @@ class Fupi_Public {
     }
 
     /**
+     * Return standardized cache/optimizer exclusion attributes for public <script> tags.
+     *
+     * Covers LiteSpeed Cache, WP Rocket, Autoptimize, Cloudflare Rocket Loader,
+     * Perfmatters, FlyingPress, SiteGround Optimizer, WP Optimize, and similar tools.
+     *
+     * @param string $extra_classes Optional space-separated CSS classes to merge with fupi_no_defer.
+     * @return string Attribute string without leading/trailing spaces.
+     */
+    public static function get_script_no_optimize_attrs( $extra_classes = '' ) {
+        $safe_extra = preg_replace( '/[^A-Za-z0-9_\\-\\s]/', '', (string) $extra_classes );
+        $classes = trim( 'fupi_no_defer ' . trim( (string) $safe_extra ) );
+        return 'class="' . esc_attr( $classes ) . '" data-no-defer="1" data-no-optimize="1" data-no-minify="1" data-noptimize="1" data-cfasync="false" nowprocket';
+    }
+
+    /**
      * Selectively add optimizer exclusion attributes to Full Picture scripts.
      */
     // DEFERRING EXCLUSIONS
@@ -122,7 +137,8 @@ class Fupi_Public {
     public function add_nodefer_to_fupi_scripts( $tag, $handle, $src ) {
         // Check if current script should have no-defer attribute
         if ( strpos( $handle, 'fupi-' ) !== false ) {
-            $tag = str_replace( '<script ', '<script data-no-defer="1" data-no-optimize="1" data-no-minify="1" data-cfasync="false" class="fupi_no_defer" data-fp-runtime="1" ', $tag );
+            $attrs = self::get_script_no_optimize_attrs() . ' data-fp-runtime="1"';
+            $tag = str_replace( '<script ', '<script ' . $attrs . ' ', $tag );
         }
         return $tag;
     }
@@ -156,6 +172,12 @@ class Fupi_Public {
             $excludes = array_values( array_unique( $excludes ) );
         }
         return $excludes;
+    }
+
+    // exclude both script files and inline scripts from WP Rocket Delay JS
+    public function fupi_rocket_exclude_delay_js( $excludes ) {
+        $excludes = $this->fupi_rocket_exclude_js_files( $excludes );
+        return $this->fupi_rocket_exclude_inline_js( $excludes );
     }
 
     //

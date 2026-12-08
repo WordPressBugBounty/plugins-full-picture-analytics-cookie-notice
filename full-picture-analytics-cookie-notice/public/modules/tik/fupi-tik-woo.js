@@ -5,7 +5,7 @@ function fupi_tik_footer_woo(){
 		let category = prod.categories && prod.categories.length > 0 ? prod.categories[0] : 'All products';
 		
 		return { 
-			'content_id' : FP.fns.get_woo_prod_id( prod ),
+			'content_id' : FP.fns.get_woo_prod_id( prod, 'tik' ),
 			'content_name': FP.fns.get_woo_prod_name( prod ),
 			'content_category' : category,
 			'content_type' : 'product',

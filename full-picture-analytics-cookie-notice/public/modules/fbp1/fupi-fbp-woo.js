@@ -21,7 +21,7 @@ function fupi_fbp_footer_woo(){
 			if ( prod ) {
 				
 				let item = { 
-					'id' : FP.fns.get_woo_prod_id(prod),
+					'id' : FP.fns.get_woo_prod_id( prod, 'fbp1' ),
 					'quantity' : 1,
 				};
 	
@@ -65,7 +65,7 @@ function fupi_fbp_footer_woo(){
 
 		let payload_o = {
 			'contents' : [ {
-				'id' : FP.fns.get_woo_prod_id(prod),
+				'id' : FP.fns.get_woo_prod_id( prod, 'fbp1' ),
 				'quantity' : 1,
 			} ],
 			'currency' : fpdata.woo.currency,
@@ -93,7 +93,7 @@ function fupi_fbp_footer_woo(){
 			let prod = prod_a[0],
 				qty = prod_a[1] || prod.qty || 1,
 				item = {
-				'id' : FP.fns.get_woo_prod_id( prod ),
+				'id' : FP.fns.get_woo_prod_id( prod, 'fbp1' ),
 				'item_price' : prod.price,
 				'quantity' : parseInt(qty),
 			};
@@ -142,7 +142,7 @@ function fupi_fbp_footer_woo(){
 
 			let prod = cart[items_type][id],
 				item = {
-				'id' : FP.fns.get_woo_prod_id(prod),
+				'id' : FP.fns.get_woo_prod_id( prod, 'fbp1' ),
 				'item_price' : prod.price,
 				'quantity' : prod.qty,
 			};

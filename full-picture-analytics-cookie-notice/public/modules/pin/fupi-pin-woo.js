@@ -46,7 +46,7 @@ function fupi_pin_footer_woo() {
 			
 			let prod = fpdata.woo.products[id],
 				item = { 
-				'product_id' : FP.fns.get_woo_prod_id(prod),
+				'product_id' : FP.fns.get_woo_prod_id( prod, 'pin' ),
                 'product_name' : FP.fns.get_woo_prod_name(prod),
                 'product_price' : prod.price,
 			};
@@ -81,7 +81,7 @@ function fupi_pin_footer_woo() {
 
 		let prod = fpdata.woo.products[variant_id],
 			item = {
-				'product_id': FP.fns.get_woo_prod_id(prod),
+				'product_id': FP.fns.get_woo_prod_id( prod, 'pin' ),
 				'product_name': FP.fns.get_woo_prod_name(prod),
 				'product_price': prod.price,
 			};
@@ -112,7 +112,7 @@ function fupi_pin_footer_woo() {
 			let prod = prod_a[0],
 				qty = prod_a[1] || prod.qty || 1,
 				item = { 
-                    'product_id' : FP.fns.get_woo_prod_id(prod),
+                    'product_id' : FP.fns.get_woo_prod_id( prod, 'pin' ),
                     'product_name' : FP.fns.get_woo_prod_name(prod),
                     'product_price' : prod.price,
                     'product_quantity' : qty,
@@ -152,7 +152,7 @@ function fupi_pin_footer_woo() {
 
 			let prod = order[items_type][id],
                 item = { 
-                    'product_id' : FP.fns.get_woo_prod_id(prod),
+                    'product_id' : FP.fns.get_woo_prod_id( prod, 'pin' ),
                     'product_name' : FP.fns.get_woo_prod_name(prod),
                     'product_quantity' : prod.qty,
                     'product_price' : prod.price,
@@ -166,17 +166,21 @@ function fupi_pin_footer_woo() {
 
 		if ( items_a.length == 0 ) return false;
 
-		let payload_o = {
+		let user_email = fpdata.user && fpdata.user.raw && fpdata.user.raw.email,
+			payload_o = {
             'order_id' : order.id,
             'order_quantity' : order.qty,
 			'currency' : FP.fns.get_woo_currency( order ),
 			'value' : FP.fns.round_woo_money( order.value, order.currency_minor_unit ),
             'promo_code' : order.coupons.join(','),
 			'line_items' : items_a,
-            'user_data' : {
-                'em' : fpdata.user.email
-            }
 		};
+
+		if ( user_email ) {
+			payload_o['user_data'] = {
+				'em' : user_email
+			};
+		}
 		
 		track_pin_event( 'checkout', payload_o );
 	}

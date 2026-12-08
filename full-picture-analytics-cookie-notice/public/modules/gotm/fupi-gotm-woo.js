@@ -71,7 +71,7 @@ function fupi_footer_gtm_woo(){
 				
 				let prod = fpdata.woo.products[id],
 					item = { 
-					'item_id' : FP.fns.get_woo_prod_id(prod),
+					'item_id' : FP.fns.get_woo_prod_id( prod, 'gtm' ),
 					'item_name': FP.fns.get_woo_prod_name(prod),
 					'item_list_name' : list_name,
 					'index' : i + start_index,
@@ -139,7 +139,7 @@ function fupi_footer_gtm_woo(){
 
 		let prod = fpdata.woo.products[variant_id],
 			item ={ 
-				'item_id' : FP.fns.get_woo_prod_id(prod),
+				'item_id' : FP.fns.get_woo_prod_id( prod, 'gtm' ),
 				'item_name': FP.fns.get_woo_prod_name(prod),
 				'item_list_name' : 'single',
 				'price' : prod.price,
@@ -178,7 +178,7 @@ function fupi_footer_gtm_woo(){
 			let prod = prod_a[0],
 				qty = prod_a[1] || prod.qty || 1,
 				item = {
-				'item_id' : FP.fns.get_woo_prod_id( prod ),
+				'item_id' : FP.fns.get_woo_prod_id( prod, 'gtm' ),
 				'item_name' : FP.fns.get_woo_prod_name( prod ),
 				'price' : prod.price,
 				'quantity' : qty,
@@ -239,7 +239,7 @@ function fupi_footer_gtm_woo(){
 
 			let prod = cart[items_type][id],
 				item = {
-				'item_id' : FP.fns.get_woo_prod_id(prod),
+				'item_id' : FP.fns.get_woo_prod_id( prod, 'gtm' ),
 				'item_name' : FP.fns.get_woo_prod_name(prod),
 				'price' : prod.price,
 				'quantity' : prod.qty,
